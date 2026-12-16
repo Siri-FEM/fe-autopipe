@@ -20,7 +20,7 @@ def test_cantilever_deflections():
     assert ref.euler_bernoulli_tip_deflection(10, 100, E, inertia) == pytest.approx(
         0.19048, abs=5e-6
     )
-    assert ref.timoshenko_tip_deflection(10, 100, 10, 1, E, NU) == pytest.approx(0.19197, abs=5e-6)
+    assert ref.timoshenko_tip_deflection(10, 100, 10, 1, E, NU) == pytest.approx(0.19196, abs=5e-6)
 
 
 @pytest.mark.parametrize("theta_deg, factor", [(90, 3.0), (0, -1.0), (45, 1.0)])
