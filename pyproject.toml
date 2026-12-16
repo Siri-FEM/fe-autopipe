@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fe-autopipe"
+version = "0.1.0"
+description = "Parametric linear-elastic FE studies driven from Python (Gmsh + CalculiX), verified on NAFEMS LE1."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "matplotlib>=3.9",
+    "pandas>=2.2",
+    "meshio>=5.3",
+    "gmsh>=4.13",
+    "scikit-fem>=10.0",
+]
+
+[project.optional-dependencies]
+viz = ["pyvista>=0.44"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest-cov>=5.0",
+    "pre-commit>=3.7",
+    "pandas-stubs>=2.2",
+]
+
+[project.scripts]
+fe-autopipe = "fe_autopipe.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fe_autopipe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "solver: needs the CalculiX executable (auto-skipped when ccx is not found)",
+    "slow: takes more than ~30 s; deselect with -m 'not slow'",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "NPY"]
+ignore = ["N803", "N806"]  # allow engineering names like E, L_mm, K_t in arguments/locals
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.coverage.run]
+source = ["fe_autopipe"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 0  # raised to 85 for v1.0.0

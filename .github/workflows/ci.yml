@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    name: Full suite (Ubuntu, with CalculiX)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: System packages (CalculiX and the libraries the Gmsh wheel needs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y calculix-ccx libglu1-mesa libxcursor1 libxft2 libxinerama1
+      - name: Install package
+        run: pip install -e ".[dev]"
+      - name: Environment check
+        run: fe-autopipe doctor
+      - name: Lint
+        run: ruff check .
+      - name: Format
+        run: ruff format --check .
+      - name: Types
+        run: mypy src
+      - name: Tests
+        run: pytest --cov --cov-report=term-missing
+
+  unit-windows:
+    name: Unit tests (Windows, no solver)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install package
+        run: pip install -e ".[dev]"
+      - name: Tests (solver tests auto-skip)
+        run: pytest -m "not solver"
