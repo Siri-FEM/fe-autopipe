@@ -31,13 +31,13 @@ result = run_case({"case": "cantilever", "element": "CPS8", "h": 2.0, "L_mm": 20
 print(result["qoi_value"], result["rel_error"])
 ```
 
+On Ubuntu: `sudo apt-get install calculix-ccx libglu1-mesa libxcursor1 libxft2 libxinerama1`.
+
 ## How it works
 
 ```
 parameters -> Gmsh mesh -> Model -> CalculiX deck -> ccx -> parsed results -> error + equilibrium check
 ```
-
-On Ubuntu: `sudo apt-get install calculix-ccx libglu1-mesa libxcursor1 libxft2 libxinerama1`.
 
 ## Next
 - NAFEMS LE1: σyy at point D against 92.7 MPa, with mesh convergence for four element types
