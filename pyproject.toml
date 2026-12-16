@@ -51,7 +51,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "NPY"]
-ignore = ["N803", "N806"]  # allow engineering names like E, L_mm, K_t in arguments/locals
+ignore = ["N802", "N803", "N806", "N815", "N816"]  # engineering names like E_MPa, L_mm, K_t
 
 [tool.mypy]
 python_version = "3.11"
