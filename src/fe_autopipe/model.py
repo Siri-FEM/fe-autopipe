@@ -97,6 +97,21 @@ class Model:
     def n_elements(self) -> int:
         return sum(len(c) for c in self.elements.values())
 
+    def check_supported(self) -> None:
+        """Raise unless the constraints stop both translations and the in-plane rotation.
+
+        Solvers do not reliably report an unsupported model: CalculiX exits
+        successfully with enormous displacements.
+        """
+        centre = self.nodes.mean(axis=0)
+        size = np.ptp(self.nodes, axis=0).max() or 1.0
+        rows = []
+        for constraint in self.constraints:
+            for x, y in (self.nodes[self.node_sets[constraint.node_set]] - centre) / size:
+                rows += [(1.0, 0.0, -y) if dof == 1 else (0.0, 1.0, x) for dof in constraint.dofs]
+        if not rows or np.linalg.matrix_rank(np.array(rows)) < 3:
+            raise ValueError("constraints do not prevent rigid-body motion")
+
     def nodal_forces(self) -> FloatArray:
         """Work-equivalent nodal forces of all edge loads, shape (n_nodes, 2), in N."""
         forces = np.zeros((self.n_nodes, 2))

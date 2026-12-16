@@ -54,3 +54,16 @@ def test_bad_dofs_thickness_and_material_are_rejected():
         Model(nodes, {}, STEEL, 0.0)
     with pytest.raises(ValueError, match="unphysical"):
         Material(210_000.0, 0.5)
+
+
+def test_support_check_needs_all_three_rigid_body_modes():
+    nodes = np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]])
+    sets = {"a": np.array([0]), "b": np.array([1]), "left": np.array([0, 2])}
+
+    def model(*constraints):
+        return Model(nodes, {}, STEEL, 1.0, sets, constraints=constraints)
+
+    model(Constraint("left", (1,)), Constraint("a", (2,))).check_supported()
+    for constraints in ((), (Constraint("a", (1, 2)),), (Constraint("b", (1,)),)):
+        with pytest.raises(ValueError, match="rigid-body"):
+            model(*constraints).check_supported()
