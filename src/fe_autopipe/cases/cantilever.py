@@ -8,13 +8,15 @@ from pathlib import Path
 
 import gmsh
 
-from fe_autopipe import geometry
+from fe_autopipe import geometry, references
 from fe_autopipe.mesh import read_mesh
-from fe_autopipe.model import Constraint, EdgeTraction, Material, Model
+from fe_autopipe.model import Constraint, EdgeTraction, Material, Model, Results
+
+QOI_NAME = "tip_deflection_mm"
 
 
 @dataclass(frozen=True)
-class CantileverParams:
+class Params:
     L_mm: float = 100.0
     H_mm: float = 10.0
     t_mm: float = 1.0
@@ -23,7 +25,7 @@ class CantileverParams:
     nu: float = 0.3
 
 
-def write_mesh(p: CantileverParams, element: str, h_mm: float, path: Path) -> None:
+def write_mesh(p: Params, element: str, h_mm: float, path: Path) -> None:
     """Structured mesh of the L x H rectangle with element size about h_mm."""
     geometry.check_element(element)
     if min(p.L_mm, p.H_mm, h_mm) <= 0:
@@ -49,7 +51,7 @@ def write_mesh(p: CantileverParams, element: str, h_mm: float, path: Path) -> No
         geometry.mesh_and_write(element, path)
 
 
-def build_model(p: CantileverParams, element: str, h_mm: float, workdir: Path) -> Model:
+def build_model(p: Params, element: str, h_mm: float, workdir: Path) -> Model:
     """Mesh the cantilever in workdir and describe the load case."""
     msh = workdir / "cantilever.msh"
     write_mesh(p, element, h_mm, msh)
@@ -64,3 +66,14 @@ def build_model(p: CantileverParams, element: str, h_mm: float, workdir: Path) -
         constraints=(Constraint("fixed", (1, 2)),),
         loads=(EdgeTraction("load", ty_MPa=-p.P_N / (p.H_mm * p.t_mm)),),
     )
+
+
+def quantity_of_interest(p: Params, model: Model, results: Results) -> tuple[float, float]:
+    """Return (FE value, reference) of the tip deflection, positive in the load direction.
+
+    The FE value is the load-weighted mean over the tip edge, sum(f . u) / P, which is
+    the displacement that does work against P, as in beam theory.
+    """
+    deflection = float((model.nodal_forces() * results.displacement).sum()) / p.P_N
+    reference = references.timoshenko_tip_deflection(p.P_N, p.L_mm, p.H_mm, p.t_mm, p.E_MPa, p.nu)
+    return deflection, reference

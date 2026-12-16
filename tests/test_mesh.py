@@ -3,10 +3,10 @@
 import numpy as np
 import pytest
 
-from fe_autopipe.cases.cantilever import CantileverParams, build_model
+from fe_autopipe.cases.cantilever import Params, build_model
 from fe_autopipe.mesh import read_mesh, signed_areas
 
-SMALL = CantileverParams(L_mm=20, H_mm=10)
+SMALL = Params(L_mm=20, H_mm=10)
 
 
 @pytest.mark.parametrize(
